@@ -29,18 +29,20 @@ from PIL import Image, ImageDraw, ImageFont
 
 W = 1080
 PAD = 64
-BG = (11, 18, 48)
-TEXT = (246, 247, 249)
-MUTED = (169, 180, 207)
-RULE = (61, 74, 114)
+# Tallyford brand tokens (see brand/README.md)
+BG = (15, 46, 42)          # pine
+TEXT = (255, 255, 255)     # on pine
+MUTED = (167, 183, 179)    # muted on pine
+RULE = (36, 68, 63)        # line
+SIGNAL = (242, 169, 59)    # signal: roles only
 BADGE_COLOURS = {
-    "vip": (237, 40, 91),
-    "nextgen": (86, 127, 238),
-    "speaker": (230, 170, 40),
-    "host": (40, 170, 120),
-    "analyst": (150, 110, 220),
+    "vip": (200, 67, 90),       # group-vip
+    "nextgen": (47, 111, 203),  # group-nextgen
+    "host": (35, 131, 95),      # group-host
+    "analyst": (122, 87, 184),  # group-analyst
 }
-UNKNOWN = (122, 133, 163)
+UNKNOWN = (82, 98, 95)
+BRAND = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brand")
 
 FONT_CANDIDATES = {
     "regular": ["DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -86,7 +88,7 @@ def layout(att, draw, accent):
     ops, y = [], 0
     ops.append(("band", y)); y += 150
     y += 50
-    for ln in wrap(draw, att.get("name", ""), F["name"], W - 2 * PAD):
+    for ln in wrap(draw, att.get("name", ""), F["name"], W - 2 * PAD - 150):
         ops.append(("text", PAD, y, ln, F["name"], TEXT)); y += 76
     sub = ", ".join(x for x in [att.get("job_title"), att.get("company")] if x)
     for ln in wrap(draw, sub, F["sub"], W - 2 * PAD):
@@ -136,7 +138,7 @@ def draw_card(event, att, path):
     scratch = ImageDraw.Draw(Image.new("RGB", (W, 10)))
     badge = (att.get("badge") or "").strip()
     colour = BADGE_COLOURS.get(badge.lower(), UNKNOWN)
-    accent = tuple(min(255, int(c * 0.55 + 255 * 0.45)) for c in colour)
+    accent = SIGNAL
     ops, h = layout(att, scratch, accent)
     img = Image.new("RGB", (W, max(h, 800)), BG)
     d = ImageDraw.Draw(img)
@@ -148,11 +150,20 @@ def draw_card(event, att, path):
             sym = att.get("badge_symbol")
             label = (badge or "Badge to be confirmed") + (f" · {sym} badge" if sym else "")
             d.text((PAD, op[1] + 80), label.upper(), font=F["badge"], fill=TEXT)
+            icon = os.path.join(BRAND, "badges", (sym or "").lower() + ".png")
+            if sym and os.path.exists(icon):
+                ic = Image.open(icon).convert("RGBA")
+                img.paste(ic, (W - PAD - ic.width, op[1] + 190), ic)
         elif op[0] == "rule":
             d.line([PAD, op[1], W - PAD, op[1]], fill=RULE, width=2)
         else:
             _, x, y, txt, fnt, col = op
             d.text((x, y), txt, font=fnt, fill=col)
+    logo = os.path.join(BRAND, "logos", "tallyford-logo-reversed.png")
+    if os.path.exists(logo):
+        lg = Image.open(logo).convert("RGBA")
+        lg.thumbnail((300, 80))
+        img.paste(lg, (W - PAD - lg.width, img.height - PAD - lg.height + 10), lg)
     img.save(path, "JPEG", quality=90)
     return img
 
