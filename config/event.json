@@ -1,0 +1,7 @@
+{
+  "name": "Customer Summit 2027",
+  "place": "Edinburgh",
+  "dates": "10 to 13 May 2027",
+  "badge_rooms": {"Thistle": "Harbour Suite", "Lighthouse": "Mezzanine A", "Anchor": "Mezzanine B", "Stag": "Florin Room"},
+  "badge_hosts": {"Thistle": "Laura Chen", "Lighthouse": "Priya Nair", "Anchor": "Sam Okafor", "Stag": "Mikko Salo"}
+}

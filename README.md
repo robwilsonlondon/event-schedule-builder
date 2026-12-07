@@ -1,0 +1,34 @@
+# Event schedule builder
+
+One source of truth for a customer event. Every attendee gets a personal schedule card showing where they need to be, and what they are doing there: speaking, hosting a workshop, organising a dinner or meeting an analyst.
+
+All data in this repo is invented for demonstration.
+
+## How it works
+
+1. The event team keeps four files in `data/`, exported from the event platform and planning sheets:
+   - `sessions.csv`: every session, with its audience and speakers
+   - `segments.csv`: every person, with their group, badge and hotel
+   - `dinner_groups.csv`: restaurants, departure times, organisers, bill payers and members
+   - `meetings.csv`: analyst briefings, dry runs and one-to-ones
+2. `config/rules.md` explains in plain English how those files become a schedule. `config/event.json` holds the event name, badge rooms and workshop hosts.
+3. Every change to the data runs a GitHub Action:
+   - it checks the data first (duplicates, missing badges, misspelt names, clashes)
+   - if anything needs a decision, the run fails and the summary lists it
+   - when the data is clean, it builds one JPEG card per person, a contact sheet and a badge list, ready to download from the run
+4. The same repo feeds a Claude Project, so anyone on the event team can ask "Where should Laura be at 13:00 on Tuesday?" and get the answer from the same files.
+
+## Why a repo
+
+- **One version of the truth.** The cards, the badge list and Claude's answers all come from the same files.
+- **Every change is recorded.** Who moved a dinner group, and when, is in the history.
+- **Changes can be reviewed.** A CSM can propose a change and the event lead approves it.
+- **It is reusable.** The next event copies the repo and changes the data and the rules, not the code.
+
+## Run it yourself
+
+```
+pip install -r requirements.txt
+python scripts/run.py           # check, then build into output/
+python scripts/run.py --check   # check only
+```
