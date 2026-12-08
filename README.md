@@ -12,11 +12,11 @@ All data in this repo is invented for demonstration.
    - `dinner_groups.csv`: restaurants, departure times, organisers, bill payers and members
    - `meetings.csv`: analyst briefings, dry runs and one-to-ones
 2. `brand/` holds the Tallyford logo, badge symbols and colours, so every card is on brand.
-3. `config/rules.md` explains in plain English how those files become a schedule. `config/event.json` holds the event name, badge rooms and workshop hosts.
+3. `config/rules.md` explains in plain English how those files become a schedule. `config/hotels-and-travel.md` covers where everyone stays and when, and `config/attendees.md` holds a profile of every attendee for briefing questions. `config/event.json` holds the event name, badge rooms and workshop hosts.
 4. Every change to the data runs a GitHub Action:
    - it checks the data first (duplicates, missing badges, misspelt names, clashes)
    - if anything needs a decision, the run fails and the summary lists it
-   - when the data is clean, it builds one JPEG card per person, a contact sheet and a badge list, ready to download from the run
+   - when the data is clean, it builds a mobile and a desktop card per person, a contact sheet and a badge list, ready to download from the run
 5. The same repo feeds a Claude Project, so anyone on the event team can ask "Where should Laura be at 13:00 on Tuesday?" and get the answer from the same files.
 
 ## Why a repo

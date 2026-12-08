@@ -2,6 +2,11 @@
 
 These are the rules for turning the event's files into personal schedules. Read them before the first run, and change them here, not in the chat, when the event changes.
 
+Two more files sit alongside this one:
+
+- `hotels-and-travel.md`: the hotels, their addresses, and when each person arrives and leaves
+- `attendees.md`: a profile of every company, analyst and host, for questions about the people someone is meeting
+
 ## How a schedule is decided
 
 Four raw exports go in. One card per person comes out. Every line on a card can be traced back to a row in one of these files.
@@ -10,7 +15,7 @@ Four raw exports go in. One card per person comes out. Every line on a card can 
 
 | File | One row is | What it decides |
 | --- | --- | --- |
-| `segments.csv` | A person | Who they are: group, badge, hotel, early arrival |
+| `segments.csv` | A person | Who they are: job title, group, badge, hotel, arrival and departure dates |
 | `sessions.csv` | A session | What is on, when, where and for which audience |
 | `dinner_groups.csv` | A dinner | Where each person eats, who organises and who pays |
 | `meetings.csv` | A meeting | Briefings, dry runs and one-to-ones outside the main agenda |
@@ -42,15 +47,21 @@ Four raw exports go in. One card per person comes out. Every line on a card can 
   - Lighthouse: Mezzanine A
   - Anchor: Mezzanine B
   - Stag: Florin Room
-- Workshop hosts, one per badge group:
-  - Thistle: Laura Chen
-  - Lighthouse: Priya Nair
+- Workshop hosts, one per badge group. Hosts must be from the Customer Success team:
+  - Thistle: Tom Reilly
+  - Lighthouse: Kai Virtanen
   - Anchor: Sam Okafor
-  - Stag: Mikko Salo
+  - Stag: Ana Ruiz
 
-Pass these to the build script as `--event "Name|Place|Dates"`, `--badge-rooms "Symbol=Room,..."` and `--badge-hosts "Symbol=Name,..."`.
+- Hotels:
+  - Harbour Hotel: 22 Quayside Walk, Edinburgh EH6 7QX
+  - Castle View: 9 Ramsay Terrace, Edinburgh EH1 2NL
+
+Pass these to the build script as `--event "Name|Place|Dates"`, `--badge-rooms "Symbol=Room,..."`, `--badge-hosts "Symbol=Name,..."` and `--hotels "Hotel=Address;..."`.
 
 ## Reading the segment export
+
+Each person's row also has a Job Title, an Arrival Date and a Departure Date. These go at the top of their card, with their hotel and its address.
 
 Each person's "Audience Segments" cell is a comma-separated list. Read each item like this:
 
@@ -101,12 +112,32 @@ Report tidied badge spellings ("Bedge") as information only.
 
 ## Cards
 
-- One JPEG per person, named First_Last.jpg, plus a contact sheet
+- Two JPEGs per person, plus a contact sheet of the mobile versions:
+  - Mobile: First_Last_mobile.jpg. Portrait, one day after another, for a phone
+  - Desktop: First_Last_desktop.jpg. Landscape, the four days side by side, for a laptop or monitor
+- Under the band: name, job title, arrival and departure days, then hotel and address
 - Top band colour by group: VIP pink, NextGen blue, host green, analyst purple, unknown grey
 - Band text: event, place and dates; then group and badge symbol
 - 24-hour times. Locations exactly as in the files
-- Footer: hotel and the person's contact (their dinner host)
+- Footer: the person's contact (their dinner host)
 - Also write badges.csv for the badge printer: name, group, symbol, hotel and roles
+
+## Answering in the chat
+
+When someone asks for their schedule:
+
+1. Ask who they are if they have not said, and match the name to `segments.csv`.
+2. Give their schedule day by day in the reply, with their roles first.
+3. End with a download offer, in these words:
+   > Want a copy to keep? I can give you a **mobile version** (portrait, one day after another, for your phone) or a **desktop version** (landscape, all four days side by side).
+4. Build the version they pick and attach the file:
+   ```
+   python scripts/build_schedules.py build data/sessions.csv data/segments.csv data/dinner_groups.csv schedules.json --event "..." --badge-rooms "..." --badge-hosts "..." --hotels "..." --meetings data/meetings.csv
+   python scripts/make_schedule_cards.py schedules.json cards --layout mobile --only "First Last"
+   ```
+   Use `--layout desktop` for the desktop version, or `--layout both` if they want both.
+5. If they ask about the people they are meeting, use `attendees.md` and follow its rules on who can see what. For hotel or travel questions, use `hotels-and-travel.md`.
+6. If the files cannot be built in the chat, say so plainly and point them to the event team. Never describe a card that was not made.
 
 ## Writing
 

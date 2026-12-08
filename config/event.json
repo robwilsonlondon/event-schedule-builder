@@ -3,5 +3,6 @@
   "place": "Edinburgh",
   "dates": "10 to 13 May 2027",
   "badge_rooms": {"Thistle": "Harbour Suite", "Lighthouse": "Mezzanine A", "Anchor": "Mezzanine B", "Stag": "Florin Room"},
-  "badge_hosts": {"Thistle": "Laura Chen", "Lighthouse": "Priya Nair", "Anchor": "Sam Okafor", "Stag": "Mikko Salo"}
+  "badge_hosts": {"Thistle": "Tom Reilly", "Lighthouse": "Kai Virtanen", "Anchor": "Sam Okafor", "Stag": "Ana Ruiz"},
+  "hotels": {"Harbour Hotel": "22 Quayside Walk, Edinburgh EH6 7QX", "Castle View": "9 Ramsay Terrace, Edinburgh EH1 2NL"}
 }

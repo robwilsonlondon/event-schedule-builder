@@ -84,7 +84,9 @@ def load(a):
     for r in csv.DictReader(open(a.segments, encoding="utf-8-sig")):
         p = parse_segments(r.get("Audience Segments", ""))
         p.update(first=r["First Name"].strip(), last=r["Last Name"].strip(),
-                 email=(r.get("Email Address") or "").strip())
+                 email=(r.get("Email Address") or "").strip(),
+                 job_title=(r.get("Job Title") or "").strip(),
+                 arrive=(r.get("Arrival Date") or "").strip(), depart=(r.get("Departure Date") or "").strip())
         p["name"] = f'{p["first"]} {p["last"]}'
         people.append(p)
     dinners = list(csv.DictReader(open(a.dinners, encoding="utf-8-sig")))
@@ -242,7 +244,15 @@ def check(sessions, people, dinners, meetings, rooms, hosts):
     return issues
 
 
-def build(sessions, people, dinners, meetings, event, rooms, hosts):
+def day_label(d):
+    try:
+        return datetime.strptime(d, "%m/%d/%Y").strftime("%A %-d %B")
+    except ValueError:
+        return d
+
+
+def build(sessions, people, dinners, meetings, event, rooms, hosts, hotels=None):
+    hotels = hotels or {}
     seen, out = set(), []
     analysts = {norm(p["name"]) for p in people if p["group"] == "Analyst"}
     for p in people:
@@ -257,9 +267,11 @@ def build(sessions, people, dinners, meetings, event, rooms, hosts):
                  for it in items if it["role"]]
         contact = next((d["organiser"] for d in my_dinners if d["organiser"] != p["name"]), None)
         label = {"VIP": "VIP", "NextGen": "NextGen", "Staff": "Host", "Analyst": "Analyst"}[p["group"]]
-        out.append({"name": p["name"], "company": "", "job_title": "", "group": p["group"],
+        out.append({"name": p["name"], "company": "", "job_title": p.get("job_title", ""), "group": p["group"],
                     "badge": label, "badge_symbol": p["badge"] or "To be confirmed",
-                    "hotel": p["hotel"], "contact": contact, "roles": roles,
+                    "hotel": p["hotel"], "hotel_address": hotels.get(p["hotel"] or "", ""),
+                    "arrive": day_label(p.get("arrive", "")), "depart": day_label(p.get("depart", "")),
+                    "contact": contact, "roles": roles,
                     "days": [{"label": k, "items": v} for k, v in days.items()]})
     return {"event": event, "attendees": out}
 
@@ -273,6 +285,7 @@ def main():
     ap.add_argument("--event", default="Customer event||")
     ap.add_argument("--badge-rooms", default="")
     ap.add_argument("--badge-hosts", default="")
+    ap.add_argument("--hotels", default="", help='"Hotel=Address;Hotel=Address"')
     a = ap.parse_args()
     sessions, people, dinners, meetings = load(a)
     rooms, hosts = kv(a.badge_rooms), kv(a.badge_hosts)
@@ -282,7 +295,8 @@ def main():
                           "issues": rep}, indent=2, ensure_ascii=False))
         return
     name, place, dates = (a.event.split("|") + ["", "", ""])[:3]
-    data = build(sessions, people, dinners, meetings, {"name": name, "place": place, "dates": dates}, rooms, hosts)
+    data = build(sessions, people, dinners, meetings, {"name": name, "place": place, "dates": dates}, rooms, hosts,
+                 {k.strip(): v.strip() for k, v in (x.split("=", 1) for x in a.hotels.split(";") if "=" in x)})
     json.dump(data, open(a.out, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     with open(os.path.join(os.path.dirname(os.path.abspath(a.out)), "badges.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["name", "badge", "symbol", "hotel", "roles"])

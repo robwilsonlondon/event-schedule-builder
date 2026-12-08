@@ -31,7 +31,9 @@ def files():
 def options(cfg):
     rooms = ",".join(f"{k}={v}" for k, v in cfg.get("badge_rooms", {}).items())
     hosts = ",".join(f"{k}={v}" for k, v in cfg.get("badge_hosts", {}).items())
-    opts = ["--event", f'{cfg["name"]}|{cfg["place"]}|{cfg["dates"]}', "--badge-rooms", rooms, "--badge-hosts", hosts]
+    hotels = ";".join(f"{k}={v}" for k, v in cfg.get("hotels", {}).items())
+    opts = ["--event", f'{cfg["name"]}|{cfg["place"]}|{cfg["dates"]}', "--badge-rooms", rooms, "--badge-hosts", hosts,
+            "--hotels", hotels]
     meetings = os.path.join(D, "meetings.csv")
     if os.path.exists(meetings):
         opts += ["--meetings", meetings]
