@@ -2,6 +2,36 @@
 
 These are the rules for turning the event's files into personal schedules. Read them before the first run, and change them here, not in the chat, when the event changes.
 
+## How a schedule is decided
+
+Four raw exports go in. One card per person comes out. Every line on a card can be traced back to a row in one of these files.
+
+### The raw data
+
+| File | One row is | What it decides |
+| --- | --- | --- |
+| `segments.csv` | A person | Who they are: group, badge, hotel, early arrival |
+| `sessions.csv` | A session | What is on, when, where and for which audience |
+| `dinner_groups.csv` | A dinner | Where each person eats, who organises and who pays |
+| `meetings.csv` | A meeting | Briefings, dry runs and one-to-ones outside the main agenda |
+
+`event.json` adds the fixed facts: event name, badge rooms and workshop hosts.
+
+### The decisions, in order
+
+1. **Check the data first.** Look for duplicates, missing tags, missing badges, misspelt names and clashes. If anything needs a judgement, stop and ask a person. Nothing is built from data with open questions.
+2. **Work out who each person is.** Read their segment tags to set their group (VIP, NextGen, host staff or analyst), badge symbol, hotel and early arrivals invite.
+3. **Pick their sessions.** Match each session's audience to the person's group. Host staff get daytime sessions for both groups, but only their own group's evening socials.
+4. **Fill in the personal locations.** Replace "Your badge room" with the room for their badge. Replace "See your dinner group" with their restaurant, meeting point, departure time and host.
+5. **Add their roles.** Mark where they are speaking, hosting a workshop, organising or paying for a dinner, or in a meeting.
+6. **Build the outputs.** One card per person, a contact sheet and a badge list for the printer.
+
+### Why it works this way
+
+- **People decide, the rules apply.** The rules handle the routine cases. Anything ambiguous goes back to the event team instead of being guessed.
+- **One source of truth.** The cards, the badge list and any answer from Claude come from the same files, so they never disagree.
+- **Change the data, not the cards.** To fix a schedule, fix the row in the source file and rebuild. Every change is in the repo history.
+
 ## Event settings
 
 - Event: Customer Summit 2027
