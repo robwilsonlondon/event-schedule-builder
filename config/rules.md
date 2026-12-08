@@ -15,7 +15,7 @@ Four raw exports go in. One card per person comes out. Every line on a card can 
 
 | File | One row is | What it decides |
 | --- | --- | --- |
-| `segments.csv` | A person | Who they are: job title, group, badge, hotel, arrival and departure dates |
+| `segments.csv` | A person | Who they are: job title, company, group, badge, hotel, arrival and departure dates |
 | `sessions.csv` | A session | What is on, when, where and for which audience |
 | `dinner_groups.csv` | A dinner | Where each person eats, who organises and who pays |
 | `meetings.csv` | A meeting | Briefings, dry runs and one-to-ones outside the main agenda |
@@ -61,7 +61,7 @@ Pass these to the build script as `--event "Name|Place|Dates"`, `--badge-rooms "
 
 ## Reading the segment export
 
-Each person's row also has a Job Title, an Arrival Date and a Departure Date. These go at the top of their card, with their hotel and its address.
+Each person's row also has a Job Title, a Company, an Arrival Date and a Departure Date. These go at the top of their card, with their hotel and its address.
 
 Each person's "Audience Segments" cell is a comma-separated list. Read each item like this:
 
@@ -84,7 +84,7 @@ Each person's "Audience Segments" cell is a comma-separated list. Read each item
 - Host staff get daytime sessions for both groups, but evening socials only for the group they are also tagged with (VIP Attendees or NextGen Attendees), so nobody is booked in two places
 - Audience "Early Arrivals": only people tagged Early Arrivals
 - Location "Your badge room": replace with the room for the person's badge symbol. No badge: "Room to be confirmed"
-- Location "See your dinner group": replace with the person's restaurant and address, where to meet, departure time and host. Host staff only see a group dinner if they organise it, pay for it or are listed in it
+- Location "See your dinner group": replace with the person's restaurant and address, where to meet, departure time and host, then an "At your table" table of Name and Company for everyone else in the group (bill payer and members, not the host, who is already named). Host staff only see a group dinner if they organise it, pay for it or are listed in it
 
 ## Roles
 
@@ -115,7 +115,7 @@ Report tidied badge spellings ("Bedge") as information only.
 - Two JPEGs per person, plus a contact sheet of the mobile versions:
   - Mobile: First_Last_mobile.jpg. Portrait, one day after another, for a phone
   - Desktop: First_Last_desktop.jpg. Landscape, the four days side by side, for a laptop or monitor
-- Under the band: name, job title, arrival and departure days, then hotel and address
+- Under the band: name, job title and company, arrival and departure days, then hotel and address
 - Top band colour by group: VIP pink, NextGen blue, host green, analyst purple, unknown grey
 - Band text: event, place and dates; then group and badge symbol
 - 24-hour times. Locations exactly as in the files

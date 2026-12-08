@@ -85,9 +85,10 @@ def load(a):
         p = parse_segments(r.get("Audience Segments", ""))
         p.update(first=r["First Name"].strip(), last=r["Last Name"].strip(),
                  email=(r.get("Email Address") or "").strip(),
-                 job_title=(r.get("Job Title") or "").strip(),
+                 job_title=(r.get("Job Title") or "").strip(), company=(r.get("Company") or "").strip(),
                  arrive=(r.get("Arrival Date") or "").strip(), depart=(r.get("Departure Date") or "").strip())
         p["name"] = f'{p["first"]} {p["last"]}'
+        COMPANIES[norm(p["name"])] = p["company"]
         people.append(p)
     dinners = list(csv.DictReader(open(a.dinners, encoding="utf-8-sig")))
     for d in dinners:
@@ -98,6 +99,9 @@ def load(a):
         for m in meetings:
             m["who"] = [x.strip() for x in m.get("attendees", "").split(";") if x.strip()]
     return sessions, people, dinners, meetings
+
+
+COMPANIES = {}  # normalised name -> company, filled by load()
 
 
 def schedule_for(p, sessions, dinners, meetings, rooms, hosts, analysts):
@@ -127,7 +131,7 @@ def schedule_for(p, sessions, dinners, meetings, rooms, hosts, analysts):
         if not ok:
             continue
         start, end = ts(s["Session Start Date/Time"]), ts(s["End Date/Time"])
-        where, note, role = s["Session Location"].strip(), "", ""
+        where, note, role, guests = s["Session Location"].strip(), "", "", []
         codes = {norm(c) for c in (s.get("Speaker Code") or "").split(",") if c.strip()}
         if norm(p["name"]) in codes:
             role = "You are speaking"
@@ -150,6 +154,11 @@ def schedule_for(p, sessions, dinners, meetings, rooms, hosts, analysts):
             else:
                 where = f'{d["restaurant"]}, {d["address"]}'
                 note = f'Meet in the {d["meet_in"]}, leave at {hhmm(d["depart_time"])}. Host: {d["organiser"]}.'
+                guests = []
+                for n in [d.get("bill_payer", "")] + d["member_list"]:
+                    n = (n or "").strip()
+                    if n and n != p["name"] and n != d["organiser"] and n not in [g_["name"] for g_ in guests]:
+                        guests.append({"name": n, "company": COMPANIES.get(norm(n), "")})
                 roles = []
                 if p["name"] == d["organiser"]:
                     roles.append("You are the organiser")
@@ -158,7 +167,7 @@ def schedule_for(p, sessions, dinners, meetings, rooms, hosts, analysts):
                 role = " and ".join(roles)
         items.append({"_s": start, "_e": end, "kind": "session", "start": start.strftime("%H:%M"),
                       "end": end.strftime("%H:%M"), "title": s["Session Name"], "where": where,
-                      "note": note, "role": role})
+                      "note": note, "role": role, "guests": guests})
     for m in meetings:
         if p["name"] not in m["who"]:
             continue
@@ -267,7 +276,7 @@ def build(sessions, people, dinners, meetings, event, rooms, hosts, hotels=None)
                  for it in items if it["role"]]
         contact = next((d["organiser"] for d in my_dinners if d["organiser"] != p["name"]), None)
         label = {"VIP": "VIP", "NextGen": "NextGen", "Staff": "Host", "Analyst": "Analyst"}[p["group"]]
-        out.append({"name": p["name"], "company": "", "job_title": p.get("job_title", ""), "group": p["group"],
+        out.append({"name": p["name"], "company": p.get("company", ""), "job_title": p.get("job_title", ""), "group": p["group"],
                     "badge": label, "badge_symbol": p["badge"] or "To be confirmed",
                     "hotel": p["hotel"], "hotel_address": hotels.get(p["hotel"] or "", ""),
                     "arrive": day_label(p.get("arrive", "")), "depart": day_label(p.get("depart", "")),

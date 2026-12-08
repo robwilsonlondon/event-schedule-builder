@@ -99,6 +99,28 @@ def stay_lines(att):
     return dates, hotel
 
 
+def guest_table(draw, guests, x, y, width, f_head, f_cell, row_h):
+    """Ops for an 'At your table' table: Name | Company. Returns (ops, new_y)."""
+    ops = [("text", x, y, "At your table", f_head, TEXT)]
+    y += row_h + 4
+    split = x + int(width * 0.5)
+    ops.append(("text", x, y, "Name", f_head, MUTED))
+    ops.append(("text", split, y, "Company", f_head, MUTED))
+    y += row_h
+    ops.append(("hline", x, y - 4, x + width))
+    for g in guests:
+        name = wrap(draw, g.get("name", ""), f_cell, split - x - 12)
+        comp = wrap(draw, g.get("company", ""), f_cell, x + width - split)
+        for i in range(max(len(name), len(comp))):
+            if i < len(name):
+                ops.append(("text", x, y + 2, name[i], f_cell, TEXT))
+            if i < len(comp):
+                ops.append(("text", split, y + 2, comp[i], f_cell, MUTED))
+            y += row_h
+        ops.append(("hline", x, y - 2, x + width))
+    return ops, y + 6
+
+
 def layout(att, draw, accent):
     """Return the list of draw operations and the total height."""
     ops, y = [], 0
@@ -143,6 +165,10 @@ def layout(att, draw, accent):
                 where = (where + ". " if where else "") + it["note"]
             for ln in wrap(draw, where, F["where"], W - 2 * PAD - time_w):
                 ops.append(("text", PAD + time_w, ty, ln, F["where"], MUTED)); ty += 38
+            if it.get("guests"):
+                t_ops, ty = guest_table(draw, it["guests"], PAD + time_w, ty + 10, W - 2 * PAD - time_w,
+                                        F["role"], F["where"], 38)
+                ops += t_ops
             y = ty + 22
         y += 10
     ops.append(("rule", y)); y += 30
@@ -177,6 +203,8 @@ def draw_card(event, att, path):
                 img.paste(ic, (W - PAD - ic.width, op[1] + 190), ic)
         elif op[0] == "rule":
             d.line([PAD, op[1], W - PAD, op[1]], fill=RULE, width=2)
+        elif op[0] == "hline":
+            d.line([op[1], op[2], op[3], op[2]], fill=RULE, width=1)
         else:
             _, x, y, txt, fnt, col = op
             d.text((x, y), txt, font=fnt, fill=col)
@@ -266,6 +294,9 @@ def draw_desktop(event, att, path):
             if it.get("role"):
                 for ln in wrap(scratch, it["role"], DF["role"], colw):
                     ops.append(("text", x, cy, ln, DF["role"], SIGNAL)); cy += 28
+            if it.get("guests"):
+                t_ops, cy = guest_table(scratch, it["guests"], x, cy + 8, colw, DF["role"], DF["where"], 29)
+                ops += t_ops
             cy += 14
         bottoms.append(cy)
         if i:
@@ -287,6 +318,8 @@ def draw_desktop(event, att, path):
     for op in ops:
         if op[0] == "rule":
             d.line([op[1], op[2], op[3], op[2]], fill=RULE, width=2)
+        elif op[0] == "hline":
+            d.line([op[1], op[2], op[3], op[2]], fill=RULE, width=1)
         elif op[0] == "vrule":
             d.line([op[1], op[2], op[1], y - 20], fill=RULE, width=2)
         else:
