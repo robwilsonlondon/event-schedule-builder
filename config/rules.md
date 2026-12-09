@@ -128,14 +128,13 @@ When someone asks for their schedule:
 
 1. Ask who they are if they have not said, and match the name to `segments.csv`.
 2. Give their schedule day by day in the reply, with their roles first.
-3. End with a download offer, in these words:
-   > Want a copy to keep? I can give you a **mobile version** (portrait, one day after another, for your phone) or a **desktop version** (landscape, all four days side by side).
-4. Build the version they pick and attach the file:
+3. Build both versions of their card straight away, without asking, and attach both files to the same reply:
    ```
    python scripts/build_schedules.py build data/sessions.csv data/segments.csv data/dinner_groups.csv schedules.json --event "..." --badge-rooms "..." --badge-hosts "..." --hotels "..." --meetings data/meetings.csv
-   python scripts/make_schedule_cards.py schedules.json cards --layout mobile --only "First Last"
+   python scripts/make_schedule_cards.py schedules.json cards --layout both --only "First Last"
    ```
-   Use `--layout desktop` for the desktop version, or `--layout both` if they want both.
+4. End the reply with this line:
+   > Your schedule is attached in two versions: **mobile** (portrait, one day after another, for your phone) and **desktop** (landscape, all four days side by side).
 5. If they ask about the people they are meeting, use `attendees.md` and follow its rules on who can see what. For hotel or travel questions, use `hotels-and-travel.md`.
 6. If the files cannot be built in the chat, say so plainly and point them to the event team. Never describe a card that was not made.
 
