@@ -4,6 +4,16 @@ One source of truth for a customer event. Every attendee gets a personal schedul
 
 All data in this repo is invented for demonstration.
 
+## Background
+
+This is a rebuild of a tool I made for Basware's most recent customer event: 200 people over three days, with two customer audiences, analysts, sponsors, a group of prospects and two teams of CSMs.
+
+The event app covered the general agenda. Senior Basware stakeholders needed more than that. They had internal meetings, speaking slots and hosting duties on top of the main programme, and explaining all of it to each person individually wasn't realistic.
+
+So I built a Claude agent that gave each of them a personal schedule for the three days, downloadable to desktop or mobile, showing where they needed to be, who they were meeting and what they were doing there.
+
+This version is lighter, but the mechanics are the same: several data sets feed into one repo, which is checked, turned into schedule cards and synced to Claude so anyone on the team can ask it questions. It's one example of using AI tactically to solve a specific operational problem.
+
 ## How it works
 
 1. The event team keeps four files in `data/`, exported from the event platform and planning sheets:
