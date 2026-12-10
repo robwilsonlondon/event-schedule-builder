@@ -8,7 +8,7 @@ All data in this repo is invented for demonstration.
 
 This is a rebuild of a tool I made for Basware's most recent customer event: 200 people over three days, with two customer audiences, analysts, sponsors, a group of prospects and two teams of CSMs.
 
-The event app covered the general agenda. Senior Basware stakeholders needed more than that. They had internal meetings, speaking slots and hosting duties on top of the main programme, and explaining all of it to each person individually wasn't realistic.
+I also built an event app in Cvent covering the general agenda, but senior Basware stakeholders needed more than that. They had analyst interviews, prospect meetings, speaking rehearsals and hosting duties on top of the main programme, and explaining all of it to each person individually wasn't realistic.
 
 So I built a Claude agent that gave each of them a personal schedule for the three days, downloadable to desktop or mobile, showing where they needed to be, who they were meeting and what they were doing there.
 
